@@ -9,6 +9,7 @@ import time
 
 from datetime import datetime
 from typing import Callable
+from dotenv import load_dotenv
 from tqdm import tqdm
 from opencoffee.errors import GroupwareCommunicationError
 from opencoffee.messaging_api_wrappers.generic_messaging_api_wrapper import GenericMessagingApiWrapper
@@ -25,9 +26,10 @@ def main():
     # Command line argument management -->
     parser = argparse.ArgumentParser()
 
-    parser.add_argument('-c', '--conf',
-        help = 'configuration file, default config.ini',
-        default = 'config.ini')
+    parser.add_argument('-e', '--env',
+        help = 'optional .env file with OPENCOFFEE_* variables, default .env '
+               '(variables already set in the environment take precedence)',
+        default = '.env')
 
     parser.add_argument('-a', '--action',
         choices = ['invitation', 'reminder'],
@@ -39,14 +41,14 @@ def main():
     args = parser.parse_args()
     # <-- command line argument management
 
-    # Read and check configuration file -->
-    config = configparser.ConfigParser()
-    if len(config.read(args.conf)) == 0:
-        print(f'File "{args.conf}" not found or invalid', file = sys.stderr)
-        sys.exit(-1)
+    # Read and check configuration -->
+    # The .env file is optional (e.g. on Railway the variables are injected
+    # directly), and never overrides variables already set in the environment.
+    load_dotenv(args.env)
+    config = utils.get_config_from_env()
 
     utils.check_config_values(config)
-    # <-- read and check configuration file
+    # <-- read and check configuration
 
     logger = utils.get_logger(config)
 
@@ -130,7 +132,7 @@ def manage_invitation_action(config: configparser.ConfigParser, logger: logging.
     # ATTENTION: The use of a suffix in the lexicographically sortable date format
     # is a fundamental condition for the program's operation.
     # Refer to the get_most_recent_file_history function. -->
-    tail_file_name = utils.get_history_filename(config.getboolean('GENERIC', 'test_mode'), args.conf,
+    tail_file_name = utils.get_history_filename(config.getboolean('GENERIC', 'test_mode'), args.env,
                                           datetime.now().strftime('%Y%m%d-%H%M'))
 
     with open(f"{config['GENERIC']['history_path']}{tail_file_name}", 'w', encoding = 'utf-8') as file:
@@ -152,7 +154,7 @@ def manage_reminder_action(config: configparser.ConfigParser, logger: logging.Lo
     # out the various invitations is retrieved.
     # For this reason, we define the tail_file_name pattern used to
     # search through files.
-    tail_file_name = utils.get_history_filename(config.getboolean('GENERIC', 'test_mode'), args.conf)
+    tail_file_name = utils.get_history_filename(config.getboolean('GENERIC', 'test_mode'), args.env)
 
     file_history = utils.get_most_recent_file_history(config['GENERIC']['history_path'], tail_file_name)
 
@@ -172,7 +174,7 @@ def manage_reminder_action(config: configparser.ConfigParser, logger: logging.Lo
         # delay between each send to avoid encountering an API rate limit.
         for pair in tqdm(pairs, desc = 'Send reminder messages'):
 
-            # An heuristic is applied to determine whether to send a reminder
+            # A heuristic is applied to determine whether to send a reminder
             # message or not, by checking if users have exchanged at least 4
             # messages in the recent period.
             #
@@ -197,4 +199,4 @@ def manage_reminder_action(config: configparser.ConfigParser, logger: logging.Lo
                 time.sleep(.25)
 
         logger.info(f"Sent {reminder_sent} {utils.get_plural_or_singular(reminder_sent, 'reminder', 'reminders')}, "
-                    f"{round((reminder_sent/len(pairs)) * 100, 2)}% of total")
+                    f"{round((reminder_sent/len(pairs)) * 100, 2) if pairs else 0}% of total")

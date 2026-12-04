@@ -10,7 +10,7 @@ from helper_messaging_api_wrapper import HelperMessagingApiWrapper
 import opencoffee
 
 
-# Create of helper configuration file -->
+# Creation of the helper configuration -->
 helper_config = configparser.ConfigParser()
 helper_config['GENERIC'] = {
     'test_mode': 'True',
@@ -22,13 +22,13 @@ helper_config['slack'] = {
     'backtrack_days': '180',
     'backtrack_max_attempts': '3'
 }
-# <-- create of helper configuration file
+# <-- creation of the helper configuration
 
 # Other helper variables
 helper_logger = logging.getLogger(__name__)
 helper_wrapper = HelperMessagingApiWrapper()
 _ = gettext.gettext
-helper_args = argparse.Namespace(conf = 'pytest.ini')
+helper_args = argparse.Namespace(env = 'pytest.env')
 
 
 def test_manage_invitation_action():
@@ -38,7 +38,7 @@ def test_manage_invitation_action():
     opencoffee.manage_invitation_action(helper_config, helper_logger, helper_wrapper, _, helper_args)
 
     tail_file_name = opencoffee.utils.get_history_filename(helper_config.getboolean('GENERIC', 'test_mode'),
-                                                           helper_args.conf)
+                                                           helper_args.env)
     file_history = opencoffee.utils.get_most_recent_file_history(helper_config['GENERIC']['history_path'],
                                                                  tail_file_name)
 
@@ -59,7 +59,7 @@ def test_manage_invitation_action():
     opencoffee.manage_invitation_action(helper_config, helper_logger, helper_wrapper, _, helper_args)
 
     tail_file_name = opencoffee.utils.get_history_filename(helper_config.getboolean('GENERIC', 'test_mode'),
-                                                           helper_args.conf)
+                                                           helper_args.env)
     file_history = opencoffee.utils.get_most_recent_file_history(helper_config['GENERIC']['history_path'],
                                                                  tail_file_name)
 
@@ -84,7 +84,7 @@ def test_manage_reminder_action():
 
     # Cleaning up temporary file created by the invitation action -->
     tail_file_name = opencoffee.utils.get_history_filename(helper_config.getboolean('GENERIC', 'test_mode'),
-                                                           helper_args.conf)
+                                                           helper_args.env)
     file_history = opencoffee.utils.get_most_recent_file_history(helper_config['GENERIC']['history_path'],
                                                                  tail_file_name)
 

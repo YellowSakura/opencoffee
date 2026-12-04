@@ -1,6 +1,6 @@
 [project]
 name = "opencoffee"
-version = "0.9.9"
+version = "1.0.0"
 description = "It takes all the members in a Slack channel and pairs them up for a coffee date"
 authors = [
     { name = "Yellow Sakura", email = "dev@yellowsakura.com" }
@@ -11,19 +11,19 @@ homepage = "https://www.yellowsakura.com"
 repository = "https://github.com/YellowSakura/opencoffee"
 requires-python = ">=3.10"
 dependencies = [
-    "argparse>=1.4.0",
+    "python-dotenv>=1.0.0",
     "scipy>=1.13.0",
-    "slack-sdk>=3.27.2",
-    "tqdm>=4.66.4"
+    "slack-sdk>=3.48.0",
+    "tqdm>=4.70.1",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "mypy>=1.10.0",
-    "poethepoet>=0.24.0",
-    "pylint>=4.0",
-    "pytest>=9.0",
-    "types-tqdm>=4.66.0"
+    "mypy>=2.4.1",
+    "poethepoet>=0.49.0",
+    "pylint>=4.1.4",
+    "pytest>=9.2.0",
+    "types-tqdm>=4.70.0"
 ]
 
 [build-system]

@@ -11,5 +11,5 @@ logs/*.log*
 logs/history/*.json
 tests/logs/*.log*
 
-# Default configuration file
-config.ini
+# Local configuration (contains the Slack token)
+.env
